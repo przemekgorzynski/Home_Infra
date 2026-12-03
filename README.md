@@ -137,6 +137,7 @@ tank                         → /data
 ├── tank/files               → /data/files
 ├── tank/priv                → /data/priv
 ├── tank/public              → /data/public
+├── tank/s3                  → /data/s3
 └── tank/torrent             → /data/torrent
 
 Pool: ssd

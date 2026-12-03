@@ -111,6 +111,13 @@ all:
                 compression: lz4
                 setuid: 'off'
                 mountpoint: '/data/public'
+              - dataset_name: tank/s3
+                compression: lz4
+                setuid: 'off'
+                mountpoint: '/data/s3'
+                owner: '10001'
+                group: '10001'
+                mode: '0750'
           - pool_name: ssd
             mount_directory: /data-ssd
             filesystem_properties:
