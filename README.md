@@ -61,7 +61,7 @@ export BWS_ACCESS_TOKEN=<token>
 
 Ansible runs inside a Docker container (see `Dockerfile`), so the only local requirement is Docker. The image is built automatically on first run and whenever `Dockerfile`, `requirements.txt` or `requirements.yml` change.
 
-A mode flag is required: without `--check` or `--apply` the script only prints help and runs nothing.
+A mode flag is required: without `--check`, `--apply` or `--lint` the script only prints help and runs nothing.
 
 ```bash
 # Dry run (no changes), all roles or selected tags
@@ -72,23 +72,25 @@ A mode flag is required: without `--check` or `--apply` the script only prints h
 ./os_cfg_container.sh --apply
 ./os_cfg_container.sh --apply --tags samba,os
 
+# Static checks (same as CI)
+./os_cfg_container.sh --lint
+
 # Help
 ./os_cfg_container.sh --help
 ```
 
-Any arguments after the mode are passed to `ansible-playbook`. Use `SSH_KEY=<path>` to mount a key other than `~/.ssh/id_ed25519`.
+With `--check` / `--apply`, arguments after the mode are passed to `ansible-playbook`. Use `SSH_KEY=<path>` to mount a key other than `~/.ssh/id_ed25519`.
 
 Available tags: `user_mgmnt`/`user`, `os_mgmnt`/`os`, `zfs`/`storage`, `samba`, `k3s`, `argo`/`argocd`, `ssh` (SSH hardening only), `helm` (Helm install only)
 
-### CI
-
-Every PR and push to `main` runs [`ansible-lint.yml`](.github/workflows/ansible-lint.yml): it builds the same Docker image and runs `ansible-playbook --syntax-check` and `ansible-lint` (version pinned in `requirements-lint.txt`). It does not connect to any host.
-
-Existing lint findings are baselined in `.ansible-lint-ignore` (per file + rule); only new findings fail CI. After fixing a finding, remove its line. To regenerate the baseline:
+### Lint / CI
 
 ```bash
-docker run --rm -v "$PWD:/work" <image> sh -c 'pip install -q -r requirements-lint.txt && ansible-lint --generate-ignore'
+./os_cfg_container.sh --lint          # yamllint + ansible-playbook --syntax-check + ansible-lint
+./os_cfg_container.sh --lint --fix    # let ansible-lint auto-fix what it can
 ```
+
+Runs in the same Docker image as `--check` / `--apply` (ansible-lint and yamllint pinned in `requirements.txt`) and needs no host access, `.env` or SSH key. CI ([`ansible-lint.yml`](.github/workflows/ansible-lint.yml)) runs exactly this on every PR and push to `main`. Config: `.github/yamllint.yml` and `.github/.ansible-lint` (rule exceptions in `skip_list`).
 
 ---
 

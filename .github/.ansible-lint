@@ -1,0 +1,16 @@
+---
+# https://docs.ansible.com/projects/lint/configuring/
+exclude_paths:
+  - .github/
+  - .venv/
+  - .ansible_facts_cache/
+  - Raspberry/
+offline: true
+
+skip_list:
+  # Secrets in os_cfg_playbook.yml are deliberately UPPER_CASE.
+  - var-naming[pattern]
+  # Registered vars are not prefixed with the role name in this repo.
+  - var-naming[no-role-prefix]
+  # os_mgmnt "Update system" intentionally upgrades all packages.
+  - package-latest

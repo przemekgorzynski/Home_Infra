@@ -1,2 +1,5 @@
 ansible==15.1.0
 bitwarden-sdk
+# static checks (os_cfg_container.sh --lint, CI)
+ansible-lint==26.11.1
+yamllint==1.38.0
