@@ -141,6 +141,9 @@ all:
         argocd:
           deploy: true
           namespace: argocd
+          # Keep in sync with ArgoCDApps app-of-apps/templates/argocd.yaml
+          # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
+          chart_version: 10.14.0
           values_files:
             - ArgoCD_config.yml
 

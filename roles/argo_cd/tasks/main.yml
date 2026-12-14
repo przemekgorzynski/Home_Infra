@@ -69,6 +69,7 @@
         helm repo update
 
         helm upgrade --install argocd argo/argo-cd \
+        --version "{{ k3s.argocd.chart_version }}" \
         --namespace "{{ k3s.argocd.namespace }}" \
         --values /argocd_values/values.yaml
       environment:
