@@ -1,0 +1,42 @@
+---
+name: Ansible-lint
+run-name: Ansible checks on ${{ github.ref_name }} by @${{ github.actor }}
+
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-lint:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: home-infra-ansible:ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Same image as os_cfg_container.sh, so CI checks the Ansible version
+      # and collections that are used for real runs.
+      - name: Build Ansible image
+        run: docker build -t "$IMAGE" .
+
+      - name: Show versions
+        run: docker run --rm "$IMAGE" sh -c 'ansible-community --version && ansible --version'
+
+      - name: Syntax check
+        run: >-
+          docker run --rm -v "$PWD:/work" "$IMAGE"
+          ansible-playbook -i os_cfg_inventory.yml os_cfg_playbook.yml --syntax-check
+
+      - name: Ansible-lint
+        run: >-
+          docker run --rm -v "$PWD:/work" "$IMAGE"
+          sh -c 'pip install --quiet --root-user-action=ignore -r requirements-lint.txt
+          && ansible-lint --version && ansible-lint'

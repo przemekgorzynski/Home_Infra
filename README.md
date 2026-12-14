@@ -80,6 +80,16 @@ Any arguments after the mode are passed to `ansible-playbook`. Use `SSH_KEY=<pat
 
 Available tags: `user_mgmnt`/`user`, `os_mgmnt`/`os`, `zfs`/`storage`, `samba`, `k3s`, `argo`/`argocd`, `ssh` (SSH hardening only), `helm` (Helm install only)
 
+### CI
+
+Every PR and push to `main` runs [`ansible-lint.yml`](.github/workflows/ansible-lint.yml): it builds the same Docker image and runs `ansible-playbook --syntax-check` and `ansible-lint` (version pinned in `requirements-lint.txt`). It does not connect to any host.
+
+Existing lint findings are baselined in `.ansible-lint-ignore` (per file + rule); only new findings fail CI. After fixing a finding, remove its line. To regenerate the baseline:
+
+```bash
+docker run --rm -v "$PWD:/work" <image> sh -c 'pip install -q -r requirements-lint.txt && ansible-lint --generate-ignore'
+```
+
 ---
 
 ## ArgoCD

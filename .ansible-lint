@@ -1,0 +1,8 @@
+---
+# https://docs.ansible.com/projects/lint/configuring/
+exclude_paths:
+  - .github/
+  - .venv/
+  - .ansible_facts_cache/
+  - Raspberry/
+offline: true
