@@ -4,6 +4,7 @@
     _disks: "{{ item.pool.vdevs | map(attribute='disks') | flatten }}"
   ansible.builtin.command: "wipefs -af {{ _disks | join(' ') }}"
   when: not item.imported and not item.importable
+  changed_when: true
   loop: "{{ pool_states }}"
   loop_control:
     label: "{{ item.pool.pool_name }}"

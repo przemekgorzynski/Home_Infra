@@ -46,16 +46,19 @@
         group: false
 
 - name: Detect EFI partition UUID
-  ansible.builtin.shell: blkid -t TYPE=vfat -o value -s UUID | head -1
+  ansible.builtin.command: blkid -t TYPE=vfat -o value -s UUID
   register: detected_efi_uuid
   changed_when: false
+  # blkid exits 2 when no vfat partition is found
+  failed_when: detected_efi_uuid.rc not in [0, 2]
+  check_mode: false
 
 - name: Fix /boot/efi fstab UUID to match current hardware
   ansible.builtin.lineinfile:
     path: /etc/fstab
     regexp: '.*/boot/efi.*'
-    line: "/dev/disk/by-uuid/{{ detected_efi_uuid.stdout }} /boot/efi vfat defaults 0 1"
-  when: detected_efi_uuid.stdout != ""
+    line: "/dev/disk/by-uuid/{{ detected_efi_uuid.stdout_lines | first }} /boot/efi vfat defaults 0 1"
+  when: detected_efi_uuid.stdout_lines | length > 0
 
 - name: Mask systemd-networkd-wait-online to prevent slow boot
   ansible.builtin.systemd:
@@ -73,7 +76,21 @@
     - { name: fs.inotify.max_user_watches, value: 524288 }
     - { name: fs.inotify.max_user_instances, value: 8192 }
 
+- name: Check whether Docker is installed
+  ansible.builtin.stat:
+    path: /usr/bin/docker
+  register: docker_binary
+
 - name: Install Docker via official script
-  ansible.builtin.shell:
-    cmd: curl -fsSL https://get.docker.com | sh
-    creates: /usr/bin/docker
+  when: not docker_binary.stat.exists
+  block:
+    - name: Download Docker install script
+      ansible.builtin.get_url:
+        url: https://get.docker.com
+        dest: /tmp/get-docker.sh
+        mode: '0700'
+
+    - name: Run Docker install script
+      ansible.builtin.command: sh /tmp/get-docker.sh
+      args:
+        creates: /usr/bin/docker
