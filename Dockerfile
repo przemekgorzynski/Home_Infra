@@ -1,6 +1,6 @@
 # Ansible control node image (also used for --lint and CI).
 # Ansible 13+ needs Python >= 3.12.
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV LC_ALL=C.UTF-8 \
     LANG=C.UTF-8 \
