@@ -59,15 +59,38 @@ export BWS_ACCESS_TOKEN=<token>
 
 ## Usage
 
-```bash
-# Run full playbook
-./os_cfg.sh
+Ansible runs inside a Docker container (see `Dockerfile`), so the only local requirement is Docker. The image is built automatically on first run and whenever `Dockerfile`, `requirements.txt` or `requirements.yml` change.
 
-# Run specific role by tag
-./os_cfg.sh <tag>
+A mode flag is required: without `--check`, `--apply` or `--lint` the script only prints help and runs nothing.
+
+```bash
+# Dry run (no changes), all roles or selected tags
+./os_cfg_container.sh --check
+./os_cfg_container.sh --check --tags k3s
+
+# Apply changes, all roles or selected tags
+./os_cfg_container.sh --apply
+./os_cfg_container.sh --apply --tags samba,os
+
+# Static checks (same as CI)
+./os_cfg_container.sh --lint
+
+# Help
+./os_cfg_container.sh --help
 ```
 
-Available tags: `user_mgmnt`, `os_mgmnt`, `k3s`, `argo`, `argocd`, `samba`, `zfs`, `ssh`
+With `--check` / `--apply`, arguments after the mode are passed to `ansible-playbook`. Use `SSH_KEY=<path>` to mount a key other than `~/.ssh/id_ed25519`.
+
+Available tags: `user_mgmnt`/`user`, `os_mgmnt`/`os`, `zfs`/`storage`, `samba`, `k3s`, `argo`/`argocd`, `ssh` (SSH hardening only), `helm` (Helm install only)
+
+### Lint / CI
+
+```bash
+./os_cfg_container.sh --lint          # yamllint + ansible-playbook --syntax-check + ansible-lint
+./os_cfg_container.sh --lint --fix    # let ansible-lint auto-fix what it can
+```
+
+Runs in the same Docker image as `--check` / `--apply` (ansible-lint and yamllint pinned in `requirements.txt`) and needs no host access, `.env` or SSH key. CI ([`ansible-lint.yml`](.github/workflows/ansible-lint.yml)) runs exactly this on every PR and push to `main`. Config: `.github/yamllint.yml` and `.github/.ansible-lint` (rule exceptions in `skip_list`).
 
 ---
 

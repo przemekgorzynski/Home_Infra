@@ -11,7 +11,7 @@
     state: directory
     owner: root
     group: root
-    mode: '0755'
+    mode: "{{ item.mount_directory_mode | default('0755') }}"
   loop: "{{ zfs.zfs_pools }}"
   loop_control:
     label: "{{ item.pool_name }}"

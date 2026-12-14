@@ -106,7 +106,6 @@ all:
                 owner: przemek
                 group: admins
                 mode: '0777'
-                recurse: true
               - dataset_name: tank/public
                 compression: lz4
                 setuid: 'off'
@@ -120,6 +119,7 @@ all:
                 mode: '0750'
           - pool_name: ssd
             mount_directory: /data-ssd
+            mount_directory_mode: '0700'
             filesystem_properties:
               compression: lz4
             vdevs:
@@ -141,6 +141,9 @@ all:
         argocd:
           deploy: true
           namespace: argocd
+          # Keep in sync with ArgoCDApps app-of-apps/templates/argocd.yaml
+          # renovate: datasource=helm depName=argo-cd registryUrl=https://argoproj.github.io/argo-helm
+          chart_version: 10.14.0
           values_files:
             - ArgoCD_config.yml
 

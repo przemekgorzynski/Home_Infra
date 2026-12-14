@@ -5,5 +5,14 @@
   ],
   "helm-values": {
     "managerFilePatterns": ["/(^|/)ArgoCD_config\\.yml$/"]
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)os_cfg_inventory\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) registryUrl=(?<registryUrl>\\S+)\\s+\\S+: (?<currentValue>\\S+)"
+      ]
+    }
+  ]
 }

@@ -1,0 +1,26 @@
+---
+name: Ansible-lint
+run-name: Ansible checks on ${{ github.ref_name }} by @${{ github.actor }}
+
+on:
+  push:
+    branches:
+      - 'main'
+  pull_request:
+    types: [opened, reopened, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Same entry point and image as local runs: builds the Dockerfile `lint`
+      # stage, then runs ansible-playbook --syntax-check and ansible-lint.
+      - name: Syntax check and ansible-lint
+        run: ./os_cfg_container.sh --lint

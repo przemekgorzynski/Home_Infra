@@ -5,11 +5,11 @@
     state: directory
     mode: '0755'
 
-- name: Ensure public share directory is guest-writable
+- name: Ensure public share directory exists
   ansible.builtin.file:
     path: /data/public
     state: directory
-    mode: '0777'
+    mode: '2775'
 
 - name: Check for share content not writable by admins
   ansible.builtin.shell:
@@ -27,6 +27,7 @@
       chmod -R g+rwX /data/files /data/media /data/photos
       find /data/files /data/media /data/photos -type d -exec chmod g+s {} +
   when: samba_bad_perms.stdout | length > 0
+  changed_when: true
 
 - name: Deploy smb.conf
   ansible.builtin.copy:
@@ -45,9 +46,12 @@
     mode: '0644'
 
 - name: Run Samba via Docker Compose
-  ansible.builtin.shell:
+  ansible.builtin.command:
     cmd: docker compose up -d --remove-orphans
     chdir: /opt/stacks/samba
+  register: samba_compose
+  # compose prints "Container samba  Running" when nothing had to be done
+  changed_when: samba_compose.stderr is search('(Created|Recreated|Started|Removed)')
   environment:
     SAMBA_PASSWORD_PRZEMEK: "{{ SAMBA_PASSWORD_PRZEMEK }}"
   no_log: true
