@@ -40,6 +40,13 @@ configs:
     admin.enabled: true
     timeout.reconciliation: 180s
     statusbadge.enabled: true
+    # API-token-only account for the ai app's ArgoCD MCP server (no UI login)
+    accounts.ai: apiKey
+  rbac:
+    create: true
+    # ai: read-only (see apps, history, diffs, logs; no sync/delete/edit)
+    policy.csv: |
+      g, ai, role:readonly
   ssh:
     create: true
     annotations: {}
